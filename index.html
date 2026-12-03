@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTU-Buddy Pro | Complete Deep Notes Engine by Mahesh Kumawat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    /* Dynamic Notes Typography */
+    .notes-content { font-size: var(--notes-font-size, 0.95rem); }
+    .notes-content h3 { font-size: 1.18em; font-weight: 800; color: #312e81; margin-top: 1.5rem; margin-bottom: 0.6rem; border-bottom: 2px solid #e0e7ff; padding-bottom: 0.3rem; display: flex; align-items: center; gap: 0.4rem; }
+    .notes-content p { margin-bottom: 0.85rem; line-height: 1.75; }
+    .notes-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+    .notes-content li { margin-bottom: 0.45rem; line-height: 1.7; }
+    .notes-content table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92em; border-radius: 0.5rem; overflow: hidden; }
+    .notes-content th { background-color: #eef2ff; color: #1e1b4b; font-weight: 700; text-align: left; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; }
+    .notes-content td { padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; vertical-align: top; }
+    .notes-content .highlight-box { background: linear-gradient(to right, #eef2ff, #f8fafc); border-left: 4px solid #4f46e5; padding: 0.85rem 1.1rem; border-radius: 0.6rem; margin: 1rem 0; }
+
+    /* Dark Mode Overrides */
+    body.dark-mode { background-color: #0f172a; color: #e2e8f0; }
+    body.dark-mode .card-surface { background-color: #1e293b; border-color: #334155; color: #f1f5f9; }
+    body.dark-mode .input-surface { background-color: #0f172a; border-color: #475569; color: #f8fafc; }
+    body.dark-mode .notes-content h3 { color: #a5b4fc; border-bottom-color: #334155; }
+    body.dark-mode .notes-content th { background-color: #312e81; color: #e0e7ff; border-color: #475569; }
+    body.dark-mode .notes-content td { border-color: #475569; color: #cbd5e1; }
+    body.dark-mode .notes-content .highlight-box { background: #0f172a; border-left-color: #818cf8; color: #e2e8f0; }
+    body.dark-mode .muted-text { color: #94a3b8; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body, body.dark-mode { background: white !important; color: #1e293b !important; }
+      .card-surface { background: white !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .notes-content h3 { color: #1e1b4b !important; }
+      .notes-content td, .notes-content th { color: #1e293b !important; border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Premium Gradient Navbar -->
+  <header class="bg-gradient-to-r from-slate-950 via-indigo-950 to-purple-950 text-white shadow-xl no-print sticky top-0 z-30 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-extrabold text-xl shadow-lg shadow-indigo-500/30 ring-2 ring-white/20">
+          R
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-indigo-200">
+              RTU-Buddy Pro
+            </h1>
+            <span class="text-[11px] font-semibold bg-white/10 text-indigo-200 px-2.5 py-0.5 rounded-full border border-white/15">
+              ✨ Built by Mahesh Kumawat
+            </span>
+          </div>
+          <p class="text-xs text-indigo-300/90 mt-0.5">Complete Deep Exam Notes Engine — All B.Tech Years & Branches</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleDarkMode()" id="themeBtn" title="Switch Light / Dark Theme" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl transition border border-white/15">
+          🌙 Dark Mode
+        </button>
+        <span id="modeBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          ● Smart Offline Mode
+        </span>
+        <button onclick="toggleApiModal()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl transition shadow-md shadow-indigo-600/30">
+          🔑 Connect Gemini AI
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- API Key Modal -->
+  <div id="apiModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4 no-print">
+    <div class="card-surface bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h2 class="text-lg font-bold mb-1">Connect Live Gemini AI</h2>
+      <p class="text-xs muted-text text-slate-500 mb-4 leading-relaxed">
+        Paste your free API key from <strong>aistudio.google.com</strong> below to generate unlimited, 10-mark university-level deep notes on ANY topic across all B.Tech branches.
+      </p>
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="input-surface w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="toggleApiModal()" class="px-4 py-2 text-xs font-semibold muted-text text-slate-600 hover:bg-slate-200/50 rounded-lg">Cancel</button>
+        <button onclick="saveApiKey()" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow">Save & Activate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Control Panel -->
+    <section class="lg:col-span-4 no-print space-y-5">
+      <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200/60 pb-3">
+          <h2 class="font-bold text-base flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+            Course & Topic Setup
+          </h2>
+          <span class="text-[11px] font-semibold text-indigo-500">RTU Syllabus</span>
+        </div>
+
+        <!-- Branch Selection -->
+        <div>
+          <label class="block text-xs font-semibold muted-text text-slate-600 mb-1">B.Tech Branch</label>
+          <select id="branchSelect" onchange="updateSubjects()" class="input-surface w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="CSE">Computer Science & Engineering (CSE)</option>
+            <option value="CS_AIDS">CSE (AI & Data Science - CS-AIDS)</option>
+            <option value="IT">Information Technology (IT)</option>
+            <option value="ECE">Electronics & Communication (ECE)</option>
+            <option value="EE">Electrical Engineering (EE)</option>
+            <option value="ME">Mechanical Engineering (ME)</option>
+            <option value="CE">Civil Engineering (CE)</option>
+          </select>
+        </div>
+
+        <!-- Year Selection -->
+        <div>
+          <label class="block text-xs font-semibold muted-text text-slate-600 mb-1">Academic Year</label>
+          <select id="yearSelect" onchange="updateSubjects()" class="input-surface w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="1st Year">1st Year (Sem 1 & 2 - Common Engineering)</option>
+            <option value="2nd Year">2nd Year (Sem 3 & 4 - Core Fundamentals)</option>
+            <option value="3rd Year">3rd Year (Sem 5 & 6 - Advanced Core)</option>
+            <option value="4th Year">4th Year (Sem 7 & 8 - Specialization & Electives)</option>
+          </select>
+        </div>
+
+        <!-- Subject Selection -->
+        <div>
+          <label class="block text-xs font-semibold muted-text text-slate-600 mb-1">Select Subject</label>
+          <select id="subjectSelect" class="input-surface w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+
+        <!-- Topic Input -->
+        <div>
+          <label class="block text-xs font-semibold muted-text text-slate-600 mb-1">Topic / Unit / Concept</label>
+          <textarea id="topicInput" rows="3" placeholder="Enter any topic (e.g., Verbal and Non-Verbal Communication)..." class="input-surface w-full p-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+          
+          <!-- Quick One-Click Sample Topics -->
+          <div class="mt-2">
+            <span class="text-[11px] font-semibold muted-text text-slate-400 block mb-1.5">Quick Fill Examples:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="quickFill('1st Year', 'CSE', 'Communication Skills (RTLA101)', 'Verbal and Non-Verbal Communication')" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 font-medium transition">
+                Verbal & Non-Verbal
+              </button>
+              <button type="button" onclick="quickFill('1st Year', 'CSE', 'Digital Electronics (ADLC104)', 'Multiplexer (MUX) & Combinational Circuits')" class="text-[11px] px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-300 hover:bg-purple-500/20 font-medium transition">
+                Multiplexer (MUX)
+              </button>
+              <button type="button" onclick="quickFill('1st Year', 'CSE', 'Programming for Problem Solving / C Programming (ADLC103)', 'Pointers and Storage Classes in C')" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/20 font-medium transition">
+                Pointers in C
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Depth -->
+        <div>
+          <label class="block text-xs font-semibold muted-text text-slate-600 mb-1">Notes Depth</label>
+          <select id="depthSelect" class="input-surface w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50">
+            <option value="Complete Deep Notes (10-15 Marks RTU Exam Ready)">Complete Deep Notes (10-15 Marks RTU Exam Ready)</option>
+            <option value="Comprehensive Unit Master Guide">Comprehensive Unit Master Guide</option>
+          </select>
+        </div>
+
+        <button onclick="generateDeepNotes()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+          <span>📘 Generate Complete Deep Notes</span>
+        </button>
+      </div>
+
+      <!-- Recent Saved Notes History -->
+      <div id="historyCard" class="hidden card-surface bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider muted-text text-slate-500">🕒 Recent Notes History</h3>
+          <button onclick="clearHistory()" class="text-[11px] text-rose-500 hover:underline">Clear</button>
+        </div>
+        <div id="historyList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- Right Notes Output Panel -->
+    <section class="lg:col-span-8">
+
+      <!-- Empty Welcome Hero State -->
+      <div id="emptyState" class="card-surface bg-white rounded-2xl p-10 sm:p-14 text-center border border-dashed border-slate-300">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center mx-auto mb-4 text-3xl shadow-lg shadow-indigo-500/20">
+          📚
+        </div>
+        <h3 class="font-extrabold text-xl mb-2">Welcome to RTU-Buddy Pro</h3>
+        <p class="text-sm muted-text text-slate-500 max-w-lg mx-auto leading-relaxed mb-6">
+          Select your <strong>Branch</strong>, <strong>Year</strong>, and <strong>Subject</strong> on the left, enter any topic, and generate structured, exam-ready deep notes with definitions, comparisons, and engineering applications.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto text-left">
+          <div class="p-3 rounded-xl bg-indigo-500/5 border border-indigo-500/15">
+            <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400">🎯 100% Exam-Focused</p>
+            <p class="text-[11px] muted-text text-slate-500 mt-0.5">Structured headings, tables & key principles.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-purple-500/5 border border-purple-500/15">
+            <p class="text-xs font-bold text-purple-600 dark:text-purple-400">🏫 All Years & Branches</p>
+            <p class="text-[11px] muted-text text-slate-500 mt-0.5">Covers 1st to 4th Year across 7 B.Tech branches.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/15">
+            <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">🖨️ 1-Click PDF Export</p>
+            <p class="text-[11px] muted-text text-slate-500 mt-0.5">Clean A4 print layout ready for revision.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="hidden card-surface bg-white rounded-2xl p-16 text-center border border-slate-200">
+        <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+        <p class="text-base font-bold">Compiling Complete Deep Notes...</p>
+        <p class="text-xs muted-text text-slate-500 mt-1">Structuring definitions, classifications, comparison tables, and key takeaways</p>
+      </div>
+
+      <!-- Notes Document Sheet -->
+      <article id="notesDocument" class="hidden card-surface bg-white rounded-2xl p-7 sm:p-9 shadow-sm border border-slate-200">
+        <!-- Document Header -->
+        <div class="border-b-2 border-slate-200/70 pb-4 mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span id="docBranchYear" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-600 text-white"></span>
+              <span id="docSubject" class="text-xs font-bold muted-text text-slate-600"></span>
+            </div>
+            <h1 id="docTitle" class="text-2xl font-extrabold tracking-tight"></h1>
+            <div class="flex items-center gap-3 mt-2 text-[11px] font-semibold muted-text text-slate-500">
+              <span id="docStats"></span>
+              <span>•</span>
+              <span>Prepared by Mahesh Kumawat • RTU-Buddy Pro</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <!-- Font Size Controls -->
+            <div class="flex items-center border border-slate-300 dark:border-slate-600 rounded-lg overflow-hidden">
+              <button onclick="changeFontSize(-0.06)" title="Decrease Font Size" class="px-2.5 py-1.5 text-xs font-bold hover:bg-slate-200/50">A-</button>
+              <button onclick="changeFontSize(0.06)" title="Increase Font Size" class="px-2.5 py-1.5 text-xs font-bold hover:bg-slate-200/50 border-l border-slate-300 dark:border-slate-600">A+</button>
+            </div>
+            <button onclick="copyNotesText()" class="text-xs font-semibold bg-slate-200/70 dark:bg-slate-700 hover:opacity-80 px-3.5 py-2 rounded-lg transition">
+              📋 Copy
+            </button>
+            <button onclick="window.print()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg transition shadow-sm">
+              🖨️ Save PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Rendered Deep Notes Body -->
+        <div id="notesBody" class="notes-content"></div>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- Clean Attribution Footer -->
+  <footer class="no-print border-t border-slate-200/70 dark:border-slate-800 py-4 px-4 mt-8 text-center text-xs muted-text text-slate-500">
+    Designed & Developed by <strong class="text-indigo-600 dark:text-indigo-400">Mahesh Kumawat</strong> • RTU-Buddy Pro Study Engine
+  </footer>
+
+  <script>
+    const CURRICULUM = {
+      "1st Year": {
+        COMMON: [
+          "Communication Skills (RTLA101)",
+          "Engineering Mathematics-I (ADLC101)",
+          "Engineering Mathematics-II (ADLC201)",
+          "Programming for Problem Solving / C Programming (ADLC103)",
+          "Digital Electronics (ADLC104)",
+          "Basic Electrical Engineering (EE)",
+          "Engineering Physics",
+          "Engineering Chemistry",
+          "Basic Mechanical Engineering",
+          "Basic Civil Engineering",
+          "Human Values & Environmental Studies"
+        ]
+      },
+      "2nd Year": {
+        CSE: [
+          "Data Structures and Algorithms (DSA)",
+          "Object Oriented Programming (OOPs in C++/Java)",
+          "Discrete Mathematics Structure (DMS)",
+          "Digital Electronics & Logic Design",
+          "Computer Organization and Architecture (COA)",
+          "Database Management Systems (DBMS)",
+          "Theory of Computation (TOC)",
+          "Microprocessor and Interfaces",
+          "Software Engineering",
+          "Data Communication and Computer Networks (DCCN)"
+        ],
+        CS_AIDS: [
+          "Data Structures and Algorithms (DSA)",
+          "Foundations of Artificial Intelligence",
+          "Probability & Statistics for Data Science",
+          "Database Management Systems (DBMS)",
+          "Object Oriented Programming (Python & Java)",
+          "Discrete Mathematics Structure",
+          "Computer Organization and Architecture (COA)",
+          "Data Mining & Warehousing",
+          "Software Engineering"
+        ],
+        IT: [
+          "Data Structures and Algorithms",
+          "Object Oriented Programming",
+          "Discrete Mathematics",
+          "Database Management Systems (DBMS)",
+          "Computer Organization & Architecture",
+          "Software Engineering",
+          "Web Technologies & Principles of Programming Languages"
+        ],
+        ECE: [
+          "Electronic Devices & Circuits",
+          "Network Theory & Circuit Analysis",
+          "Signals and Systems",
+          "Analog Communication",
+          "Digital System Design",
+          "Electromagnetic Fields & Waves",
+          "Microprocessors & Microcontrollers"
+        ],
+        EE: [
+          "Electrical Circuit Analysis",
+          "Electrical Machines-I (DC Machines & Transformers)",
+          "Electrical Machines-II (AC Machines)",
+          "Power System-I",
+          "Control System Engineering",
+          "Analog & Digital Electronics",
+          "Electrical Measurements & Instrumentation"
+        ],
+        ME: [
+          "Engineering Thermodynamics",
+          "Strength of Materials (SOM)",
+          "Fluid Mechanics & Hydraulic Machines",
+          "Material Science & Metallurgy",
+          "Manufacturing Processes",
+          "Kinematics of Machines (KOM)",
+          "IC Engines & Gas Turbines"
+        ],
+        CE: [
+          "Strength of Materials",
+          "Surveying & Geomatics",
+          "Fluid Mechanics",
+          "Building Materials & Construction",
+          "Structural Analysis-I",
+          "Concrete Technology",
+          "Geotechnical Engineering-I"
+        ]
+      },
+      "3rd Year": {
+        CSE: [
+          "Operating Systems (OS)",
+          "Design and Analysis of Algorithms (DAA)",
+          "Compiler Design",
+          "Computer Networks (CN)",
+          "Machine Learning (ML)",
+          "Artificial Intelligence (AI)",
+          "Information Security Systems",
+          "Computer Graphics & Multimedia",
+          "Human-Computer Interaction (HCI)"
+        ],
+        CS_AIDS: [
+          "Machine Learning Algorithms",
+          "Deep Learning & Neural Networks",
+          "Big Data Analytics (Hadoop & Spark)",
+          "Operating Systems (OS)",
+          "Design and Analysis of Algorithms (DAA)",
+          "Natural Language Processing (NLP)",
+          "Computer Vision",
+          "Data Visualization & Ethics in AI"
+        ],
+        IT: [
+          "Operating Systems",
+          "Design and Analysis of Algorithms",
+          "Computer Networks",
+          "Information Security & Cryptography",
+          "Data Mining & Machine Learning",
+          "Cloud Computing Fundamentals"
+        ],
+        ECE: [
+          "Digital Communication",
+          "Digital Signal Processing (DSP)",
+          "Control Systems",
+          "VLSI Design",
+          "Microwave Engineering",
+          "Antenna and Wave Propagation"
+        ],
+        EE: [
+          "Power System-II & Protection",
+          "Power Electronics",
+          "Microprocessors & Embedded Systems",
+          "High Voltage Engineering",
+          "Electric Drives",
+          "Renewable Energy Systems"
+        ],
+        ME: [
+          "Dynamics of Machines (DOM)",
+          "Heat and Mass Transfer (HMT)",
+          "Machine Design-I & II",
+          "CAD/CAM & Automation",
+          "Turbo Machines",
+          "Operations Research & Industrial Engineering"
+        ],
+        CE: [
+          "Structural Analysis-II",
+          "Design of Concrete Structures (RCC)",
+          "Design of Steel Structures",
+          "Environmental Engineering",
+          "Transportation Engineering",
+          "Water Resources & Irrigation Engineering"
+        ]
+      },
+      "4th Year": {
+        CSE: [
+          "Cloud Computing & Virtualization",
+          "Internet of Things (IoT)",
+          "Cyber Security & Digital Forensics",
+          "Blockchain Technology",
+          "Distributed Systems",
+          "Soft Computing & Agile Software Development"
+        ],
+        CS_AIDS: [
+          "Reinforcement Learning & Generative AI",
+          "Predictive Analytics & Time Series Forecasting",
+          "AI in Healthcare & Autonomous Systems",
+          "Cloud & Edge AI Deployment (MLOps)",
+          "Social Network Analysis"
+        ],
+        IT: [
+          "Cloud Computing",
+          "Internet of Things (IoT)",
+          "Big Data & NoSQL Databases",
+          "Cyber Security & Ethical Hacking",
+          "Mobile Application Development"
+        ],
+        ECE: [
+          "Wireless & Mobile Communication (4G/5G)",
+          "Optical Fiber Communication",
+          "Embedded Systems & IoT",
+          "Satellite Communication",
+          "Digital Image Processing"
+        ],
+        EE: [
+          "Smart Grid Technology",
+          "HVDC & FACTS Devices",
+          "Power Quality & Energy Audit",
+          "Electric & Hybrid Vehicles",
+          "AI Techniques in Power Systems"
+        ],
+        ME: [
+          "Finite Element Analysis (FEA)",
+          "Refrigeration and Air Conditioning (RAC)",
+          "Robotics & Mechatronics",
+          "Power Plant Engineering",
+          "Total Quality Management (TQM)"
+        ],
+        CE: [
+          "Earthquake Resistant Design of Structures",
+          "Bridge Engineering",
+          "Construction Planning & Management",
+          "Remote Sensing & GIS",
+          "Prestressed Concrete"
+        ]
+      }
+    };
+
+    const BUILTIN_NOTES = {
+      "verbal": {
+        title: "Verbal and Non-Verbal Communication: Complete Study Notes",
+        html: `
+          <h3>1. Introduction & Core Definition</h3>
+          <p>Communication is the systematic process of exchanging information, ideas, thoughts, feelings, and instructions between a sender and a receiver through a common medium to achieve mutual understanding. Depending on the medium used to encode the message, communication is broadly classified into <strong>Verbal Communication</strong> and <strong>Non-Verbal Communication</strong>.</p>
+          <div class="highlight-box">
+            <strong>Key Principle (Albert Mehrabian's 7-38-55 Rule):</strong> In face-to-face emotional communication, only <strong>7%</strong> of meaning comes from spoken words (verbal), <strong>38%</strong> from vocal tone (paralinguistics), and <strong>55%</strong> from body language and facial expressions (non-verbal).
+          </div>
+
+          <h3>2. Verbal Communication</h3>
+          <p><strong>Definition:</strong> Verbal communication refers to the sharing of information using <strong>spoken or written words</strong>, structured vocabulary, and grammatical rules. It is direct, explicit, and allows the expression of complex logical concepts.</p>
+          <ul>
+            <li><strong>A. Oral Communication:</strong> Involves face-to-face conversations, speeches, lectures, interviews, group discussions, telephone calls, and video conferences.
+              <ul>
+                <li><em>Advantages:</em> Immediate feedback, personal touch, quick clarification of doubts, and time-saving.</li>
+                <li><em>Disadvantages:</em> No permanent legal record (unless recorded), prone to emotional distortion, and unsuitable for lengthy technical data.</li>
+              </ul>
+            </li>
+            <li><strong>B. Written Communication:</strong> Involves letters, emails, technical reports, memos, circulars, notices, manuals, and research papers.
+              <ul>
+                <li><em>Advantages:</em> Permanent legal record, high accuracy, carefully drafted, and suitable for wide distribution.</li>
+                <li><em>Disadvantages:</em> Time-consuming, delayed feedback, expensive, and lacks emotional warmth.</li>
+              </ul>
+            </li>
+          </ul>
+
+          <h3>3. Non-Verbal Communication</h3>
+          <p><strong>Definition:</strong> Non-verbal communication is the transmission of messages or signals through <strong>wordless cues</strong>—such as body movements, facial expressions, posture, eye contact, tone of voice, and physical distance. It often operates subconsciously and reveals true attitudes.</p>
+          <ul>
+            <li><strong>1. Kinesics (Body Language):</strong> Study of physical body movements—<em>Facial Expressions</em> (smile, frown), <em>Gestures</em> (hand movements, nodding), <em>Posture</em> (upright confidence vs. slouching), and <em>Oculesics</em> (direct eye contact building trust).</li>
+            <li><strong>2. Paralanguage (Vocalics):</strong> How something is said rather than the words themselves—includes <em>pitch, volume, speaking rate (pace), tone, pauses, and voice modulation</em>.</li>
+            <li><strong>3. Proxemics (Space Language):</strong> Study of physical distance maintained during interaction (Edward T. Hall): <em>Intimate (0–1.5 ft)</em>, <em>Personal (1.5–4 ft)</em>, <em>Social (4–12 ft)</em>, and <em>Public (12 ft & beyond)</em>.</li>
+            <li><strong>4. Chronemics (Time Language):</strong> Use and perception of time in communication—punctuality in meetings, respecting deadlines, and waiting time.</li>
+            <li><strong>5. Haptics (Touch Language):</strong> Communication through physical touch such as a firm professional handshake or supportive gesture.</li>
+            <li><strong>6. Artifactics / Physical Appearance:</strong> Dress code, grooming, badges, and workspace layout that project professionalism.</li>
+          </ul>
+
+          <h3>4. Comprehensive Comparison: Verbal vs. Non-Verbal Communication</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Basis of Comparison</th>
+                <th>Verbal Communication</th>
+                <th>Non-Verbal Communication</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Medium Used</strong></td>
+                <td>Uses structured spoken or written words and language.</td>
+                <td>Uses body language, gestures, facial expressions, tone, and space without words.</td>
+              </tr>
+              <tr>
+                <td><strong>Structure & Rules</strong></td>
+                <td>Follows strict rules of grammar, syntax, and vocabulary.</td>
+                <td>No formal grammar; governed by cultural and social norms.</td>
+              </tr>
+              <tr>
+                <td><strong>Consciousness</strong></td>
+                <td>Mostly conscious, planned, and deliberate.</td>
+                <td>Mostly subconscious, spontaneous, and instinctive.</td>
+              </tr>
+              <tr>
+                <td><strong>Documentary Evidence</strong></td>
+                <td>Can be preserved as a permanent record (especially written).</td>
+                <td>Cannot be preserved in written text form (unless video recorded).</td>
+              </tr>
+              <tr>
+                <td><strong>Continuity</strong></td>
+                <td>Starts and stops when speaking or writing begins and ends.</td>
+                <td>Continuous—a person communicates non-verbally even while silent.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>5. Role & Importance in Engineering & Professional Life</h3>
+          <ul>
+            <li><strong>Reinforcement:</strong> Non-verbal cues (like nodding while saying "Yes") strengthen the verbal message.</li>
+            <li><strong>Substitution:</strong> A thumbs-up or wave replaces spoken words in noisy industrial environments.</li>
+            <li><strong>Credibility Check:</strong> When verbal and non-verbal signals conflict, receivers trust the non-verbal cues more.</li>
+          </ul>
+        `
+      },
+      "mux": {
+        title: "Multiplexer (MUX) & Combinational Circuits: Complete Study Notes",
+        html: `
+          <h3>1. Definition & Core Concept</h3>
+          <p>A <strong>Combinational Circuit</strong> is a digital logic circuit whose output depends strictly on the present combination of inputs without any memory elements. A <strong>Multiplexer (MUX)</strong>—also known as a <em>Data Selector</em>—is a combinational circuit that selects one of <strong>2<sup>n</sup> input data lines</strong> and routes it to a <strong>single output line</strong> based on <strong>n selection lines</strong>.</p>
+          <div class="highlight-box">
+            <strong>Key Formula:</strong> If a Multiplexer has <strong>n</strong> selection lines, it can handle up to <strong>2<sup>n</sup></strong> data inputs (e.g., 2:1 MUX has 1 select line, 4:1 MUX has 2 select lines, 8:1 MUX has 3 select lines).
+          </div>
+
+          <h3>2. Working & Boolean Equation of 4:1 Multiplexer</h3>
+          <p>A 4:1 MUX has four data inputs (<strong>I<sub>0</sub>, I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub></strong>), two select lines (<strong>S<sub>1</sub>, S<sub>0</sub></strong>), and one output (<strong>Y</strong>):</p>
+          <ul>
+            <li>When <code>S1 = 0, S0 = 0</code> &rarr; Output <strong>Y = I<sub>0</sub></strong></li>
+            <li>When <code>S1 = 0, S0 = 1</code> &rarr; Output <strong>Y = I<sub>1</sub></strong></li>
+            <li>When <code>S1 = 1, S0 = 0</code> &rarr; Output <strong>Y = I<sub>2</sub></strong></li>
+            <li>When <code>S1 = 1, S0 = 1</code> &rarr; Output <strong>Y = I<sub>3</sub></strong></li>
+          </ul>
+          <p><strong>Characteristic Boolean Expression:</strong> <code>Y = S1'·S0'·I0 + S1'·S0·I1 + S1·S0'·I2 + S1·S0·I3</code></p>
+
+          <h3>3. Why MUX is Called a Universal Logic Circuit</h3>
+          <p>Any Boolean function of <strong>N variables</strong> can be implemented directly using a <strong>2<sup>N-1</sup> : 1 Multiplexer</strong> without requiring external AND, OR, or NOT gates, making it a highly versatile building block in digital system design.</p>
+
+          <h3>4. Comparison: Multiplexer (MUX) vs. De-Multiplexer (DEMUX)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Multiplexer (MUX)</th>
+                <th>De-Multiplexer (DEMUX)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Function</strong></td>
+                <td>Many-to-One (Data Selector)</td>
+                <td>One-to-Many (Data Distributor)</td>
+              </tr>
+              <tr>
+                <td><strong>Inputs & Outputs</strong></td>
+                <td>2<sup>n</sup> inputs and 1 output</td>
+                <td>1 input and 2<sup>n</sup> outputs</td>
+              </tr>
+              <tr>
+                <td><strong>Application</strong></td>
+                <td>Parallel-to-serial conversion, waveform generation, logic design</td>
+                <td>Serial-to-parallel conversion, ALU output routing, memory decoding</td>
+              </tr>
+            </tbody>
+          </table>
+        `
+      },
+      "pointers": {
+        title: "Pointers & Storage Classes in C Programming: Complete Study Notes",
+        html: `
+          <h3>1. Pointers in C: Definition & Fundamentals</h3>
+          <p>A <strong>Pointer</strong> is a derived data type variable that stores the <strong>memory address</strong> of another variable rather than a direct data value. Pointers enable dynamic memory allocation, efficient array/string manipulation, and call-by-reference in functions.</p>
+          <div class="highlight-box">
+            <strong>Core Operators:</strong><br/>
+            • <code>&amp;</code> (Address-of Operator): Returns the memory address of a variable.<br/>
+            • <code>*</code> (Indirection / Dereference Operator): Accesses or modifies the value stored at the address held by a pointer.
+          </div>
+
+          <h3>2. Types of Pointers in C</h3>
+          <ul>
+            <li><strong>NULL Pointer:</strong> Initialized to <code>NULL</code> (address 0); points to no valid memory location safely.</li>
+            <li><strong>Void (Generic) Pointer:</strong> Declared as <code>void *ptr;</code>—can hold the address of any data type, requires typecasting before dereferencing.</li>
+            <li><strong>Wild Pointer:</strong> An uninitialized pointer pointing to an arbitrary garbage memory location (dangerous if dereferenced).</li>
+            <li><strong>Dangling Pointer:</strong> A pointer that continues to point to a memory location even after that memory has been freed using <code>free()</code>.</li>
+          </ul>
+
+          <h3>3. Storage Classes in C</h3>
+          <p>Storage classes define four attributes of a variable: <strong>Scope (visibility)</strong>, <strong>Lifetime (longevity)</strong>, <strong>Memory Location</strong>, and <strong>Default Initial Value</strong>.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Storage Class</th>
+                <th>Storage Location</th>
+                <th>Default Value</th>
+                <th>Scope</th>
+                <th>Lifetime</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>auto</strong></td>
+                <td>Stack Memory</td>
+                <td>Garbage Value</td>
+                <td>Local to block/function</td>
+                <td>Till control remains in block</td>
+              </tr>
+              <tr>
+                <td><strong>static</strong></td>
+                <td>Data Segment (RAM)</td>
+                <td>Zero (0)</td>
+                <td>Local to block (or file)</td>
+                <td>Entire program execution</td>
+              </tr>
+              <tr>
+                <td><strong>extern</strong></td>
+                <td>Data Segment (RAM)</td>
+                <td>Zero (0)</td>
+                <td>Global (across multiple files)</td>
+                <td>Entire program execution</td>
+              </tr>
+              <tr>
+                <td><strong>register</strong></td>
+                <td>CPU Register</td>
+                <td>Garbage Value</td>
+                <td>Local to block/function</td>
+                <td>Till control remains in block</td>
+              </tr>
+            </tbody>
+          </table>
+        `
+      }
+    };
+
+    let savedApiKey = localStorage.getItem("rtu_buddy_api_key") || "";
+    let currentFontSize = 0.95;
+    let notesHistory = JSON.parse(localStorage.getItem("rtu_buddy_history") || "[]");
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      document.getElementById("themeBtn").textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+      localStorage.setItem("rtu_buddy_dark", isDark ? "1" : "0");
+    }
+
+    function changeFontSize(delta) {
+      currentFontSize = Math.min(1.3, Math.max(0.8, currentFontSize + delta));
+      document.getElementById("notesBody").style.setProperty("--notes-font-size", currentFontSize + "rem");
+    }
+
+    function quickFill(year, branch, subject, topic) {
+      document.getElementById("yearSelect").value = year;
+      document.getElementById("branchSelect").value = branch;
+      updateSubjects();
+      document.getElementById("subjectSelect").value = subject;
+      document.getElementById("topicInput").value = topic;
+      generateDeepNotes();
+    }
+
+    function updateSubjects() {
+      const branch = document.getElementById("branchSelect").value;
+      const year = document.getElementById("yearSelect").value;
+      const subjectSelect = document.getElementById("subjectSelect");
+
+      let subjects = year === "1st Year"
+        ? CURRICULUM["1st Year"].COMMON
+        : (CURRICULUM[year][branch] || CURRICULUM["1st Year"].COMMON);
+
+      subjectSelect.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function updateModeBadge() {
+      const badge = document.getElementById("modeBadge");
+      if (savedApiKey) {
+        badge.textContent = "● Live Gemini AI Connected";
+        badge.className = "text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      } else {
+        badge.textContent = "● Smart Offline Mode";
+        badge.className = "text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      }
+    }
+
+    function toggleApiModal() {
+      const modal = document.getElementById("apiModal");
+      document.getElementById("apiKeyInput").value = savedApiKey;
+      modal.classList.toggle("hidden");
+      modal.classList.toggle("flex");
+    }
+
+    function saveApiKey() {
+      savedApiKey = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem("rtu_buddy_api_key", savedApiKey);
+      updateModeBadge();
+      toggleApiModal();
+    }
+
+    async function generateDeepNotes() {
+      const branch = document.getElementById("branchSelect").options[document.getElementById("branchSelect").selectedIndex].text;
+      const year = document.getElementById("yearSelect").value;
+      const subject = document.getElementById("subjectSelect").value;
+      const topic = document.getElementById("topicInput").value.trim();
+      const depth = document.getElementById("depthSelect").value;
+
+      if (!topic) {
+        alert("Please enter a topic name or select one of the quick examples!");
+        return;
+      }
+
+      document.getElementById("emptyState").classList.add("hidden");
+      document.getElementById("notesDocument").classList.add("hidden");
+      document.getElementById("loadingState").classList.remove("hidden");
+
+      if (savedApiKey) {
+        try {
+          const prompt = `You are a senior university professor preparing comprehensive, deep, semester-exam-ready study notes for Rajasthan Technical University (RTU Kota) B.Tech students.
+          Course Details:
+          - Branch: ${branch}
+          - Year: ${year}
+          - Subject: ${subject}
+          - Topic: ${topic}
+          - Depth: ${depth}
+
+          STRICT INSTRUCTIONS:
+          - Do NOT include any questions, quizzes, MCQs, or viva Q&A. Provide ONLY complete, deep, self-contained study notes.
+          - Structure thoroughly with clean HTML formatting using ONLY <h3>, <p>, <ul>, <li>, <strong>, <em>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, and <div class="highlight-box">.
+          - Cover: (1) Detailed Introduction & Formal Definition, (2) Core Principles / Formulations / Working Mechanism, (3) Detailed Classifications / Types, (4) Comparison Table, (5) Engineering Applications, Advantages & Limitations.
+          - Return raw HTML only without markdown code fences.`;
+
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${savedApiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+
+          const data = await response.json();
+          const htmlOutput = data.candidates[0].content.parts[0].text.replace(/```html|```/g, "").trim();
+          const branchYearLabel = `${year} • ${branch.split('(')[0].trim()}`;
+          saveToHistory(branchYearLabel, subject, topic, htmlOutput);
+          displayDocument(branchYearLabel, subject, topic, htmlOutput);
+          return;
+        } catch (err) {
+          console.warn("Falling back to smart offline generator:", err);
+        }
+      }
+
+      setTimeout(() => {
+        const lowerTopic = topic.toLowerCase();
+        let finalTitle = topic;
+        let finalHtml = "";
+
+        if (lowerTopic.includes("verbal") || lowerTopic.includes("non-verbal") || lowerTopic.includes("non verbal") || lowerTopic.includes("kinesics") || lowerTopic.includes("proxemics")) {
+          finalTitle = BUILTIN_NOTES["verbal"].title;
+          finalHtml = BUILTIN_NOTES["verbal"].html;
+        } else if (lowerTopic.includes("mux") || lowerTopic.includes("multiplexer") || lowerTopic.includes("combinational")) {
+          finalTitle = BUILTIN_NOTES["mux"].title;
+          finalHtml = BUILTIN_NOTES["mux"].html;
+        } else if (lowerTopic.includes("pointer") || lowerTopic.includes("storage class")) {
+          finalTitle = BUILTIN_NOTES["pointers"].title;
+          finalHtml = BUILTIN_NOTES["pointers"].html;
+        } else {
+          finalTitle = `${topic} — Complete Academic Study Notes`;
+          finalHtml = `
+            <div class="highlight-box">
+              <strong>Smart Offline Mode:</strong> Connect your free Gemini API key in the top-right corner for AI-generated deep derivations and textbook content on <strong>"${topic}"</strong>.
+            </div>
+            <h3>1. Conceptual Overview & Formal Definition of ${topic}</h3>
+            <p>In the curriculum of <strong>${subject}</strong> (${year}), <strong>${topic}</strong> represents a core engineering concept essential for theoretical analysis and system design. Formally, ${topic} defines the structured methodology, governing laws, and operational behavior used to model and optimize systems within this domain.</p>
+
+            <h3>2. Core Principles & Structural Components</h3>
+            <ul>
+              <li><strong>Fundamental Principle:</strong> Governs how inputs, states, or variables interact under defined boundary conditions in <em>${topic}</em>.</li>
+              <li><strong>System Architecture / Formulation:</strong> Breaks down ${topic} into modular stages—input acquisition, core processing/transformation logic, and output verification.</li>
+              <li><strong>Governing Constraints:</strong> Identifies standard operating parameters and mathematical or logical rules required for valid execution.</li>
+            </ul>
+
+            <h3>3. Classification & Detailed Breakdown</h3>
+            <ul>
+              <li><strong>Category A — Ideal / Theoretical Model:</strong> Focuses on baseline analytical behavior under standard conditions.</li>
+              <li><strong>Category B — Practical / Applied Implementation:</strong> Addresses real-world constraints such as efficiency, complexity, noise, and scalability.</li>
+            </ul>
+
+            <h3>4. Comparative Analysis</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Foundational Aspect</th>
+                  <th>Applied Engineering Aspect</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Primary Focus</strong></td>
+                  <td>Core definitions, laws, and formal representation of ${topic}.</td>
+                  <td>System-level integration, optimization, and deployment.</td>
+                </tr>
+                <tr>
+                  <td><strong>Exam Weightage</strong></td>
+                  <td>Short definitions and derivations (2 to 5 marks).</td>
+                  <td>Complete design, comparison, and analytical problem solving (10 to 15 marks).</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>5. Engineering Applications, Advantages & Limitations</h3>
+            <ul>
+              <li><strong>Applications:</strong> Widely applied in modern ${branch.split('(')[0].trim()} systems, industrial automation, and analytical modeling.</li>
+              <li><strong>Advantages:</strong> Provides a standardized, predictable, and scalable framework for solving complex engineering problems.</li>
+              <li><strong>Limitations:</strong> Requires adherence to initial boundary assumptions for optimal accuracy.</li>
+            </ul>
+          `;
+        }
+
+        const branchYearLabel = `${year} • ${branch.split('(')[0].trim()}`;
+        saveToHistory(branchYearLabel, subject, finalTitle, finalHtml);
+        displayDocument(branchYearLabel, subject, finalTitle, finalHtml);
+      }, 400);
+    }
+
+    function displayDocument(branchYearText, subjectText, titleText, htmlContent) {
+      document.getElementById("loadingState").classList.add("hidden");
+      document.getElementById("notesDocument").classList.remove("hidden");
+
+      document.getElementById("docBranchYear").textContent = branchYearText;
+      document.getElementById("docSubject").textContent = subjectText;
+      document.getElementById("docTitle").textContent = titleText;
+
+      const bodyEl = document.getElementById("notesBody");
+      bodyEl.innerHTML = htmlContent;
+
+      const wordCount = bodyEl.innerText.trim().split(/\s+/).length;
+      const readMins = Math.max(1, Math.ceil(wordCount / 180));
+      document.getElementById("docStats").textContent = `${wordCount} words • ~${readMins} min read`;
+    }
+
+    function saveToHistory(branchYear, subject, title, html) {
+      notesHistory = notesHistory.filter(item => item.title !== title);
+      notesHistory.unshift({ branchYear, subject, title, html });
+      if (notesHistory.length > 6) notesHistory.pop();
+      localStorage.setItem("rtu_buddy_history", JSON.stringify(notesHistory));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const card = document.getElementById("historyCard");
+      const list = document.getElementById("historyList");
+      if (notesHistory.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      list.innerHTML = notesHistory.map((item, idx) => `
+        <button onclick="loadFromHistory(${idx})" class="w-full text-left p-2 rounded-lg hover:bg-indigo-500/10 transition border border-transparent hover:border-indigo-500/20">
+          <p class="text-xs font-bold truncate">${item.title}</p>
+          <p class="text-[10px] muted-text text-slate-400 truncate">${item.subject}</p>
+        </button>
+      `).join("");
+    }
+
+    function loadFromHistory(idx) {
+      const item = notesHistory[idx];
+      if (!item) return;
+      document.getElementById("emptyState").classList.add("hidden");
+      displayDocument(item.branchYear, item.subject, item.title, item.html);
+    }
+
+    function clearHistory() {
+      notesHistory = [];
+      localStorage.removeItem("rtu_buddy_history");
+      renderHistory();
+    }
+
+    function copyNotesText() {
+      const title = document.getElementById("docTitle").textContent;
+      const body = document.getElementById("notesBody").innerText;
+      navigator.clipboard.writeText(`${title}\n\n${body}`);
+      alert("Complete notes copied to clipboard!");
+    }
+
+    // Initialize
+    if (localStorage.getItem("rtu_buddy_dark") === "1") toggleDarkMode();
+    updateSubjects();
+    updateModeBadge();
+    renderHistory();
+  </script>
+</body>
+</html>
